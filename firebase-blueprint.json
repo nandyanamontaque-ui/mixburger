@@ -1,0 +1,244 @@
+{
+  "entities": {
+    "MenuItem": {
+      "title": "MenuItem",
+      "description": "A burger, pizza, empanada, sandwich, side, or drink item on the MIX Burger & Pizza menu.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "category": { "type": "string", "enum": ["burger", "pizza", "empanada", "sandwich", "side", "drink"] },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "descriptionEs": { "type": "string", "maxLength": 240 },
+        "descriptionEn": { "type": "string", "maxLength": 240 },
+        "basePriceArs": { "type": "number" },
+        "giantPriceArs": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "defaultIngredients": { "type": "array", "description": "Removable default ingredients (max 15)" },
+        "modifierGroupIds": { "type": "array", "description": "Referenced modifier group IDs (max 8)" },
+        "supportsHalfAndHalf": { "type": "boolean" },
+        "comboEligible": { "type": "boolean" },
+        "comboUpgradeDeltaArs": { "type": "number" },
+        "isVeggie": { "type": "boolean" },
+        "isSpicy": { "type": "boolean" },
+        "isFeatured": { "type": "boolean" },
+        "isAvailable": { "type": "boolean" },
+        "prepMinutes": { "type": "number" },
+        "sortOrder": { "type": "number" }
+      },
+      "required": ["id", "category", "name", "descriptionEs", "basePriceArs", "isAvailable", "sortOrder"]
+    },
+    "ModifierGroup": {
+      "title": "ModifierGroup",
+      "description": "Reusable customization group for burger sizes, extra toppings, pizza styles, and combo sides/drinks.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "titleEs": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "appliesTo": { "type": "string", "enum": ["burger", "pizza", "combo", "all"] },
+        "selectionType": { "type": "string", "enum": ["single", "multiple"] },
+        "minSelect": { "type": "number" },
+        "maxSelect": { "type": "number" },
+        "required": { "type": "boolean" },
+        "options": { "type": "array", "description": "Bounded modifier options (max 20)" }
+      },
+      "required": ["id", "titleEs", "titleEn", "appliesTo", "selectionType", "minSelect", "maxSelect", "required", "options"]
+    },
+    "ComboMeal": {
+      "title": "ComboMeal",
+      "description": "Curated multi-slot combo deal with bundle savings.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "nameEs": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "descriptionEs": { "type": "string", "maxLength": 240 },
+        "descriptionEn": { "type": "string", "maxLength": 240 },
+        "bundlePriceArs": { "type": "number" },
+        "savingsArs": { "type": "number" },
+        "imageUrl": { "type": "string", "maxLength": 300 },
+        "isAvailable": { "type": "boolean" },
+        "slots": { "type": "array", "description": "Bounded combo slots (max 6)" }
+      },
+      "required": ["id", "nameEs", "nameEn", "descriptionEs", "bundlePriceArs", "savingsArs", "isAvailable", "slots"]
+    },
+    "StoreConfig": {
+      "title": "StoreConfig",
+      "description": "Editable store hours, Mar del Plata delivery zones, Club MIX 1991 loyalty economics, and dine-in seating.",
+      "type": "object",
+      "properties": {
+        "storeName": { "type": "string", "maxLength": 80 },
+        "address": { "type": "string", "maxLength": 140 },
+        "whatsappPhone": { "type": "string", "maxLength": 30 },
+        "hoursLabelEs": { "type": "string", "maxLength": 120 },
+        "hoursLabelEn": { "type": "string", "maxLength": 120 },
+        "arsPerPoint": { "type": "number" },
+        "reservationsEnabled": { "type": "boolean" },
+        "deliveryZones": { "type": "array", "description": "Mar del Plata delivery zones (max 8)" },
+        "dineInAreas": { "type": "array", "description": "Configurable dine-in seating areas (max 6)" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["storeName", "address", "whatsappPhone", "arsPerPoint", "reservationsEnabled", "deliveryZones", "dineInAreas"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer public profile and Club MIX 1991 loyalty summary (PII isolated in private subcollection).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "loyaltyPoints": { "type": "number" },
+        "lifetimePoints": { "type": "number" },
+        "loyaltyTier": { "type": "string", "enum": ["vecino", "habitual", "leyenda"] },
+        "orderCount": { "type": "number" },
+        "favoriteItemIds": { "type": "array", "description": "Bounded favorite item IDs (max 20)" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "displayName", "loyaltyPoints", "lifetimePoints", "loyaltyTier", "orderCount", "createdAt", "updatedAt"]
+    },
+    "UserPrivateContact": {
+      "title": "UserPrivateContact",
+      "description": "Strictly owner-only PII subcollection holding email, phone, and saved Mar del Plata delivery addresses.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "maxLength": 120 },
+        "phone": { "type": "string", "maxLength": 30 },
+        "defaultBarrio": { "type": "string", "maxLength": 80 },
+        "defaultStreet": { "type": "string", "maxLength": 160 },
+        "defaultApt": { "type": "string", "maxLength": 60 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "email", "updatedAt"]
+    },
+    "LoyaltyLedgerEntry": {
+      "title": "LoyaltyLedgerEntry",
+      "description": "Immutable earn or redeem entry in a customer's Club MIX 1991 points ledger.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["earn", "redeem", "welcome"] },
+        "pointsDelta": { "type": "number" },
+        "orderId": { "type": "string", "maxLength": 128 },
+        "label": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "type", "pointsDelta", "label", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order header for Delivery, Pickup, or Dine-In with live Domino's-style status tracking.",
+      "type": "object",
+      "properties": {
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^MIX-[0-9A-Z]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "customerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "customerPhone": { "type": "string", "maxLength": 30 },
+        "fulfillmentType": { "type": "string", "enum": ["delivery", "pickup", "dine_in"] },
+        "status": { "type": "string", "enum": ["received", "preparing", "quality_check", "on_the_way", "ready", "completed", "cancelled"] },
+        "deliveryZoneId": { "type": "string", "maxLength": 40 },
+        "deliveryBarrio": { "type": "string", "maxLength": 80 },
+        "deliveryAddress": { "type": "string", "maxLength": 200 },
+        "tableNumber": { "type": "string", "maxLength": 20 },
+        "pickupTime": { "type": "string", "maxLength": 40 },
+        "paymentMethod": { "type": "string", "enum": ["efectivo", "mercadopago", "transferencia", "tarjeta"] },
+        "subtotalArs": { "type": "number" },
+        "deliveryFeeArs": { "type": "number" },
+        "loyaltyDiscountArs": { "type": "number" },
+        "totalArs": { "type": "number" },
+        "pointsEarned": { "type": "number" },
+        "pointsRedeemed": { "type": "number" },
+        "rewardLabel": { "type": "string", "maxLength": 100 },
+        "etaMinutes": { "type": "number" },
+        "itemCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["orderNumber", "userId", "customerName", "fulfillmentType", "status", "paymentMethod", "subtotalArs", "deliveryFeeArs", "loyaltyDiscountArs", "totalArs", "pointsEarned", "pointsRedeemed", "etaMinutes", "itemCount", "createdAt", "updatedAt"]
+    },
+    "OrderLineItem": {
+      "title": "OrderLineItem",
+      "description": "Immutable snapshot of a customized burger, pizza, Miti & Miti, or combo inside an order.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "itemType": { "type": "string", "enum": ["menu", "combo"] },
+        "sourceId": { "type": "string", "maxLength": 80 },
+        "titleSnapshot": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "variantLabel": { "type": "string", "maxLength": 80 },
+        "secondHalfName": { "type": "string", "maxLength": 80 },
+        "quantity": { "type": "number" },
+        "unitBasePriceArs": { "type": "number" },
+        "lineTotalArs": { "type": "number" },
+        "removedIngredients": { "type": "array", "description": "Bounded removed ingredients (max 15)" },
+        "selectedExtrasSummary": { "type": "array", "description": "Bounded extra topping labels (max 20)" },
+        "comboSummary": { "type": "string", "maxLength": 200 },
+        "specialInstructions": { "type": "string", "maxLength": 160 }
+      },
+      "required": ["orderId", "userId", "itemType", "sourceId", "titleSnapshot", "quantity", "unitBasePriceArs", "lineTotalArs"]
+    },
+    "Reservation": {
+      "title": "Reservation",
+      "description": "Dine-in table booking at MIX Burger & Pizza (Alberti 2867, Mar del Plata).",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "guestName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "guestPhone": { "type": "string", "maxLength": 30 },
+        "partySize": { "type": "number" },
+        "date": { "type": "string", "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$", "maxLength": 10 },
+        "timeSlot": { "type": "string", "maxLength": 10 },
+        "area": { "type": "string", "enum": ["salon", "barra", "vereda"] },
+        "status": { "type": "string", "enum": ["confirmed", "seated", "completed", "cancelled"] },
+        "notes": { "type": "string", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["userId", "guestName", "partySize", "date", "timeSlot", "area", "status", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/menuItems/{itemId}": {
+      "schema": { "$ref": "#/entities/MenuItem" },
+      "description": "Publicly readable MIX Burger & Pizza menu catalog; admin-only writes."
+    },
+    "/modifierGroups/{groupId}": {
+      "schema": { "$ref": "#/entities/ModifierGroup" },
+      "description": "Reusable burger/pizza/combo customization groups; admin-only writes."
+    },
+    "/combos/{comboId}": {
+      "schema": { "$ref": "#/entities/ComboMeal" },
+      "description": "Curated multi-slot combo deals; admin-only writes."
+    },
+    "/storeConfig/{configId}": {
+      "schema": { "$ref": "#/entities/StoreConfig" },
+      "description": "Store hours, Mar del Plata delivery zones, loyalty rates, and dine-in seating config."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Owner/admin accessible customer profile and Club MIX 1991 loyalty summary."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/UserPrivateContact" },
+      "description": "Strictly isolated customer PII (email, phone, Mar del Plata street address)."
+    },
+    "/users/{userId}/loyaltyLedger/{entryId}": {
+      "schema": { "$ref": "#/entities/LoyaltyLedgerEntry" },
+      "description": "Subcollection of earn/redeem point transactions per user."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders with live status tracking; owner read/create/cancel, admin status progression."
+    },
+    "/orders/{orderId}/items/{lineItemId}": {
+      "schema": { "$ref": "#/entities/OrderLineItem" },
+      "description": "Immutable line-item snapshots for customized burgers, pizzas, and combos."
+    },
+    "/reservations/{reservationId}": {
+      "schema": { "$ref": "#/entities/Reservation" },
+      "description": "Dine-in table reservations at Alberti 2867; owner read/create/cancel, admin status management."
+    }
+  }
+}

@@ -1,0 +1,6 @@
+{
+  "name": "MIX Burger & Pizza — Mar del Plata",
+  "description": "Online ordering, customizable Burgers Gigantes & Pizzas a la Piedra, live delivery tracking, Club MIX 1991 loyalty rewards, and table reservations for MIX Burger & Pizza in Mar del Plata.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
