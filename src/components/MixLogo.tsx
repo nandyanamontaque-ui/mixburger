@@ -1,5 +1,5 @@
 export const MIX_LOGO_SRC =
-  '/assets/aistudio/mix-logo-concept-b-ovalo-1991_cbaeef31.png';
+  '/assets/branding/mix-logo-compact.svg';
 
 export type MixLogoVariant = 'disc' | 'icon' | 'wordmark' | 'seal' | 'oval';
 export type MixLogoTone = 'orange' | 'black' | 'cream';
@@ -19,6 +19,8 @@ export function MixLogo({ className = 'h-14 w-auto' }: MixLogoProps) {
   return (
     <img
       src={MIX_LOGO_SRC}
+      width={1199}
+      height={650}
       alt="MIX Burger & Pizza · Desde 1991 · Mar del Plata"
       referrerPolicy="no-referrer"
       className={`object-contain select-none ${className}`}
