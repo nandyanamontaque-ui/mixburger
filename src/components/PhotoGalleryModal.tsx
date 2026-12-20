@@ -1,17 +1,44 @@
 import { useMemo, useState } from 'react';
 import { Download, Images, X } from 'lucide-react';
 import { MIX_IMAGES } from '../data/mixCatalog';
+import { ALL_TOPPING_SPRITES } from '../data/toppingSprites';
 
 interface PhotoAsset {
   id: string;
   label: string;
-  category: 'Nuevo Lote' | 'Burgers' | 'Pizzas' | 'Sándwiches' | 'Empanadas & Papas' | 'Promos';
+  category:
+    | 'Nuevo Lote'
+    | 'Burgers'
+    | 'Pizzas'
+    | 'Sándwiches'
+    | 'Empanadas & Papas'
+    | 'Promos'
+    | 'Toppings PNG';
   filename: string;
   src: string;
   isNewBatch?: boolean;
+  isTransparentPng?: boolean;
 }
 
+const TOPPING_ASSETS: PhotoAsset[] = ALL_TOPPING_SPRITES.map((sprite) => ({
+  id: `topping-${sprite.id}`,
+  label: sprite.labelEs,
+  category: 'Toppings PNG',
+  filename: sprite.filename,
+  src: sprite.src,
+  isTransparentPng: true,
+}));
+
 const PHOTO_ASSETS: PhotoAsset[] = [
+  // Freshly Generated Pizza Especial con Huevo (v2)
+  {
+    id: 'pizza-especial',
+    label: 'Pizza Especial con Huevo (Nueva · Rectangular)',
+    category: 'Pizzas',
+    filename: 'mix-pizza-especial-con-huevo.jpg',
+    src: MIX_IMAGES.pizzaEspecial,
+    isNewBatch: true,
+  },
   // Batch 3 Newly Generated
   {
     id: 'pizza-panceta-ajies',
@@ -159,15 +186,6 @@ const PHOTO_ASSETS: PhotoAsset[] = [
     src: MIX_IMAGES.promoFamilia,
     isNewBatch: true,
   },
-  // Previously generated Especial con Huevo (already ready!)
-  {
-    id: 'pizza-especial',
-    label: 'Pizza Especial con Huevo (Rectangular)',
-    category: 'Pizzas',
-    filename: 'mix-pizza-especial-con-huevo.jpg',
-    src: MIX_IMAGES.pizzaEspecial,
-    isNewBatch: true,
-  },
   // All other MIX menu photos
   { id: 'hero-feast', label: 'Hero MIX Mesa Completa', category: 'Promos', filename: 'mix-hero-feast.jpg', src: MIX_IMAGES.heroFeast },
   { id: 'burger-mix', label: 'Burger MIX', category: 'Burgers', filename: 'mix-burger-mix.jpg', src: MIX_IMAGES.burgerMix },
@@ -211,12 +229,13 @@ interface PhotoGalleryModalProps {
 }
 
 export function PhotoGalleryModal({ open, onClose }: PhotoGalleryModalProps) {
-  const [filter, setFilter] = useState<'new' | 'all'>('new');
+  const [filter, setFilter] = useState<'toppings' | 'new' | 'all'>('toppings');
 
-  const visiblePhotos = useMemo(
-    () => (filter === 'new' ? PHOTO_ASSETS.filter((p) => p.isNewBatch) : PHOTO_ASSETS),
-    [filter]
-  );
+  const visiblePhotos = useMemo(() => {
+    if (filter === 'toppings') return TOPPING_ASSETS;
+    if (filter === 'new') return PHOTO_ASSETS.filter((p) => p.isNewBatch);
+    return [...PHOTO_ASSETS, ...TOPPING_ASSETS];
+  }, [filter]);
 
   if (!open) return null;
 
@@ -269,11 +288,22 @@ export function PhotoGalleryModal({ open, onClose }: PhotoGalleryModalProps) {
 
         {/* Filter & Batch Download Bar */}
         <div className="px-6 py-3.5 bg-[#FFFDF9] border-b border-[#E3D5C0] flex flex-wrap items-center justify-between gap-3 shrink-0">
-          <div className="inline-flex p-1 bg-[#F2E6D3] rounded-xl text-xs font-semibold">
+          <div className="inline-flex flex-wrap p-1 bg-[#F2E6D3] rounded-xl text-xs font-semibold gap-1">
+            <button
+              type="button"
+              onClick={() => setFilter('toppings')}
+              className={`px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
+                filter === 'toppings'
+                  ? 'bg-[#151110] text-[#F28C1B]'
+                  : 'text-[#5A514B] hover:text-[#151110]'
+              }`}
+            >
+              Toppings PNG ({TOPPING_ASSETS.length})
+            </button>
             <button
               type="button"
               onClick={() => setFilter('new')}
-              className={`px-3.5 py-1.5 rounded-lg transition-colors ${
+              className={`px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
                 filter === 'new'
                   ? 'bg-[#151110] text-[#F28C1B]'
                   : 'text-[#5A514B] hover:text-[#151110]'
@@ -284,13 +314,13 @@ export function PhotoGalleryModal({ open, onClose }: PhotoGalleryModalProps) {
             <button
               type="button"
               onClick={() => setFilter('all')}
-              className={`px-3.5 py-1.5 rounded-lg transition-colors ${
+              className={`px-3.5 py-1.5 rounded-lg transition-colors whitespace-nowrap ${
                 filter === 'all'
                   ? 'bg-[#151110] text-[#F28C1B]'
                   : 'text-[#5A514B] hover:text-[#151110]'
               }`}
             >
-              Todas las Fotos ({PHOTO_ASSETS.length})
+              Todas ({PHOTO_ASSETS.length + TOPPING_ASSETS.length})
             </button>
           </div>
 
@@ -300,7 +330,9 @@ export function PhotoGalleryModal({ open, onClose }: PhotoGalleryModalProps) {
             className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-[#F28C1B] hover:bg-[#DC7A10] text-[#151110] text-xs font-bold transition-colors whitespace-nowrap"
           >
             <Download className="w-4 h-4" />
-            {filter === 'new'
+            {filter === 'toppings'
+              ? `Descargar los ${visiblePhotos.length} toppings PNG`
+              : filter === 'new'
               ? `Descargar las ${visiblePhotos.length} fotos nuevas`
               : `Descargar todas (${visiblePhotos.length})`}
           </button>
@@ -313,13 +345,21 @@ export function PhotoGalleryModal({ open, onClose }: PhotoGalleryModalProps) {
               key={asset.id}
               className="bg-[#FFFDF9] border border-[#E3D5C0] rounded-xl overflow-hidden flex flex-col"
             >
-              <div className="aspect-[4/3] w-full bg-[#0E0B09] overflow-hidden">
+              <div
+                className={`aspect-[4/3] w-full overflow-hidden flex items-center justify-center ${
+                  asset.isTransparentPng ? 'bg-[#171310] p-5' : 'bg-[#0E0B09]'
+                }`}
+              >
                 <img
                   src={asset.src}
                   alt={asset.label}
                   referrerPolicy="no-referrer"
                   loading="lazy"
-                  className="w-full h-full object-cover"
+                  className={
+                    asset.isTransparentPng
+                      ? 'max-w-full max-h-full object-contain drop-shadow-[0_6px_12px_rgba(0,0,0,0.6)]'
+                      : 'w-full h-full object-cover'
+                  }
                 />
               </div>
               <div className="p-3.5 flex items-center justify-between gap-3">
@@ -337,7 +377,7 @@ export function PhotoGalleryModal({ open, onClose }: PhotoGalleryModalProps) {
                   className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg bg-[#151110] hover:bg-[#F28C1B] hover:text-[#151110] text-[#F6EBD9] text-xs font-bold transition-colors shrink-0"
                 >
                   <Download className="w-3.5 h-3.5" />
-                  JPG
+                  {asset.isTransparentPng ? 'PNG' : 'JPG'}
                 </a>
               </div>
             </div>

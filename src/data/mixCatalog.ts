@@ -25,7 +25,7 @@ export const MIX_IMAGES = {
   burgerBomba: '/src/assets/images/mix_burger_bomba_1797803998166.jpg',
   // 12 Rectangular Stone-Oven Pizzas
   pizzaMuzza: '/src/assets/images/mix_pizza_muzzarella_1797799040788.jpg',
-  pizzaEspecial: '/src/assets/images/mix_pizza_especial_1797799043207.jpg',
+  pizzaEspecial: '/src/assets/images/mix_pizza_especial_huevo_v2_1797805024626.jpg',
   pizzaRuculaCrudo: '/src/assets/images/mix_pizza_rucula_crudo_1797799043161.jpg',
   pizzaFugazzeta: '/src/assets/images/mix_pizza_fugazzeta_1797799045470.jpg',
   pizzaNapolitana: '/src/assets/images/mix_pizza_napolitana_1797799045295.jpg',

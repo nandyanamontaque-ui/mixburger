@@ -11,6 +11,7 @@ import {
 } from '../types/menu';
 import { FoodImage } from './FoodImage';
 import { RectangularPizzaArtwork } from './RectangularPizzaArtwork';
+import { resolveIngredientSprite } from '../data/toppingSprites';
 
 interface ItemCustomizerModalProps {
   item: MenuItem | null;
@@ -312,46 +313,108 @@ export function ItemCustomizerModal({
                       className="w-full h-full object-cover"
                     />
                     {isBurgerOrSandwich && (
-                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/55 to-transparent p-3 space-y-1.5">
-                        <div className="flex items-center justify-between gap-2 text-[11px] font-bold">
-                          <span className="px-2 py-0.5 rounded bg-[#EE8418] text-[#141416]">
-                            {selectedVariant?.id === 'gigante'
-                              ? language === 'es'
-                                ? 'GIGANTE 22 CM · PARA 2'
-                                : 'GIANT 22 CM · SERVES 2'
-                              : 'INDIVIDUAL'}
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/35 to-transparent px-3.5 py-2.5 flex items-center justify-between gap-2 text-[11px] font-semibold">
+                        <span className="text-[#F6EBD9] truncate">
+                          {selectedVariant?.id === 'gigante'
+                            ? language === 'es'
+                              ? 'Gigante 22 cm · para 2'
+                              : 'Giant 22 cm · serves 2'
+                            : 'Individual'}
+                        </span>
+                        {(extrasQty['ex-medallon'] || 0) > 0 && (
+                          <span className="text-[#F28C1B] font-bold shrink-0">
+                            +{extrasQty['ex-medallon']}× {language === 'es' ? 'Medallón' : 'Patty'}
                           </span>
-                          {(extrasQty['ex-medallon'] || 0) > 0 && (
-                            <span className="px-2 py-0.5 rounded bg-white text-[#141416]">
-                              +{extrasQty['ex-medallon']}× {language === 'es' ? 'Medallón' : 'Patty'}
-                            </span>
-                          )}
-                        </div>
-                        {(removedIngredients.length > 0 || selectedExtras.length > 0) && (
-                          <div className="flex flex-wrap gap-1 text-[10px] font-semibold">
-                            {selectedExtras.map((ex) => (
-                              <span
-                                key={ex.optionId}
-                                className="px-1.5 py-0.5 rounded bg-[#EE8418]/25 text-[#FDE68A] border border-[#EE8418]/40"
-                              >
-                                +{ex.qty}× {ex.label}
-                              </span>
-                            ))}
-                            {removedIngredients.map((rem) => (
-                              <span
-                                key={rem}
-                                className="px-1.5 py-0.5 rounded bg-black/60 text-white/75 line-through border border-white/20"
-                              >
-                                {rem}
-                              </span>
-                            ))}
-                          </div>
                         )}
                       </div>
                     )}
                   </>
                 )}
               </div>
+
+              {/* Clean Photographic Ingredient Tray for Burgers & Sandwiches (replaces text tags over photo) */}
+              {isBurgerOrSandwich && (item.defaultIngredients.length > 0 || selectedExtras.length > 0) && (
+                <div className="bg-[#FAFAF8] border border-[#E5E2DC] rounded-xl p-3 space-y-2">
+                  <div className="flex items-center justify-between text-[11px] text-[#71717A]">
+                    <span className="font-semibold text-[#18181B]">
+                      {language === 'es' ? 'Ingredientes activos' : 'Active ingredients'}
+                    </span>
+                    <span>
+                      {language === 'es' ? 'Tocá para quitar o volver a sumar' : 'Tap to toggle'}
+                    </span>
+                  </div>
+                  <div className="flex flex-wrap gap-2">
+                    {item.defaultIngredients.map((ing) => {
+                      const isRemoved = removedIngredients.includes(ing);
+                      const sprite = resolveIngredientSprite(ing);
+                      return (
+                        <button
+                          key={ing}
+                          type="button"
+                          onClick={() => toggleIngredient(ing)}
+                          title={ing}
+                          className={`group relative flex items-center gap-2 pr-2.5 pl-1.5 py-1 rounded-lg border text-xs transition-all ${
+                            isRemoved
+                              ? 'border-[#E5E2DC] bg-[#F2F0EC] text-[#A1A1AA]'
+                              : 'border-[#E5E2DC] bg-white text-[#18181B] hover:border-[#18181B]'
+                          }`}
+                        >
+                          <span className="relative w-7 h-7 rounded-md bg-[#161210] flex items-center justify-center overflow-hidden shrink-0">
+                            {sprite ? (
+                              <img
+                                src={sprite.src}
+                                alt={ing}
+                                referrerPolicy="no-referrer"
+                                className={`w-6 h-6 object-contain transition-all ${
+                                  isRemoved ? 'opacity-30 grayscale' : ''
+                                }`}
+                              />
+                            ) : (
+                              <span className="text-[10px] font-bold text-[#F28C1B]">
+                                {ing.slice(0, 2).toUpperCase()}
+                              </span>
+                            )}
+                            {isRemoved && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute inset-x-0.5 h-[1.5px] bg-[#D6361F] rotate-[-35deg]"
+                              />
+                            )}
+                          </span>
+                          <span className={`font-medium ${isRemoved ? 'line-through' : ''}`}>
+                            {ing}
+                          </span>
+                        </button>
+                      );
+                    })}
+                    {selectedExtras.map((ex) => {
+                      const sprite = resolveIngredientSprite(ex.optionId) || resolveIngredientSprite(ex.label);
+                      return (
+                        <div
+                          key={ex.optionId}
+                          className="flex items-center gap-2 pr-2.5 pl-1.5 py-1 rounded-lg border border-[#F28C1B]/50 bg-[#FFF8EE] text-xs text-[#18181B]"
+                        >
+                          <span className="w-7 h-7 rounded-md bg-[#161210] flex items-center justify-center overflow-hidden shrink-0">
+                            {sprite ? (
+                              <img
+                                src={sprite.src}
+                                alt={ex.label}
+                                referrerPolicy="no-referrer"
+                                className="w-6 h-6 object-contain"
+                              />
+                            ) : (
+                              <span className="text-[10px] font-bold text-[#F28C1B]">+</span>
+                            )}
+                          </span>
+                          <span className="font-semibold">
+                            +{ex.qty}× {ex.label}
+                          </span>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {isPizza && (
                 <div className="flex items-center justify-between gap-2">
@@ -618,23 +681,65 @@ export function ItemCustomizerModal({
                     {language === 'es' ? 'Tocá para quitar en vivo' : 'Tap to remove live'}
                   </span>
                 </div>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                   {item.defaultIngredients.map((ing) => {
                     const isRemoved = removedIngredients.includes(ing);
+                    const sprite = resolveIngredientSprite(ing);
                     return (
                       <button
                         key={ing}
                         type="button"
                         onClick={() => toggleIngredient(ing)}
-                        className={`px-3 py-2.5 rounded-lg border text-left flex items-center justify-between gap-2 text-xs font-medium transition-colors ${
+                        className={`p-2 rounded-xl border text-left flex items-center justify-between gap-2.5 text-xs font-medium transition-all ${
                           isRemoved
-                            ? 'border-[#E5E2DC] bg-[#F2F0EC] text-[#71717A] line-through'
+                            ? 'border-[#E5E2DC] bg-[#F2F0EC] text-[#71717A]'
                             : 'border-[#18181B]/20 bg-white text-[#18181B] hover:border-[#18181B]'
                         }`}
                       >
-                        <span className="truncate">{ing}</span>
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="relative w-9 h-9 rounded-lg bg-[#161210] flex items-center justify-center overflow-hidden shrink-0">
+                            {sprite ? (
+                              <img
+                                src={sprite.src}
+                                alt={ing}
+                                referrerPolicy="no-referrer"
+                                className={`w-7 h-7 object-contain transition-all ${
+                                  isRemoved ? 'opacity-30 grayscale scale-90' : ''
+                                }`}
+                              />
+                            ) : (
+                              <span className="text-[11px] font-bold text-[#F28C1B]">
+                                {ing.slice(0, 2).toUpperCase()}
+                              </span>
+                            )}
+                            {isRemoved && (
+                              <span
+                                aria-hidden="true"
+                                className="absolute inset-x-1 h-[2px] bg-[#D6361F] rotate-[-35deg]"
+                              />
+                            )}
+                          </span>
+                          <div className="min-w-0">
+                            <span
+                              className={`block text-xs font-semibold truncate ${
+                                isRemoved ? 'line-through text-[#71717A]' : 'text-[#18181B]'
+                              }`}
+                            >
+                              {ing}
+                            </span>
+                            <span className="block text-[10px] text-[#71717A]">
+                              {isRemoved
+                                ? language === 'es'
+                                  ? 'Quitado · tocá para volver a poner'
+                                  : 'Removed · tap to restore'
+                                : language === 'es'
+                                ? 'Incluido'
+                                : 'Included'}
+                            </span>
+                          </div>
+                        </div>
                         <span
-                          className={`w-4 h-4 rounded flex items-center justify-center shrink-0 ${
+                          className={`w-5 h-5 rounded-md flex items-center justify-center shrink-0 ${
                             isRemoved ? 'bg-[#E5E2DC] text-[#71717A]' : 'bg-[#18181B] text-[#EE8418]'
                           }`}
                         >
@@ -664,18 +769,37 @@ export function ItemCustomizerModal({
                   {extrasGroup.options.map((opt) => {
                     const qty = extrasQty[opt.optionId] || 0;
                     const atLimit = totalExtraCount >= extrasGroup.maxSelect || qty >= opt.maxQty;
+                    const sprite =
+                      resolveIngredientSprite(opt.optionId) ||
+                      resolveIngredientSprite(opt.labelEs);
                     return (
                       <div
                         key={opt.optionId}
-                        className="flex items-center justify-between gap-3 px-4 py-3"
+                        className={`flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors ${
+                          qty > 0 ? 'bg-[#FFFBF4]' : ''
+                        }`}
                       >
-                        <div className="min-w-0">
-                          <div className="text-sm font-medium text-[#18181B]">
-                            {language === 'es' ? opt.labelEs : opt.labelEn}
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-11 h-11 rounded-lg bg-[#161210] flex items-center justify-center overflow-hidden shrink-0 border border-[#2C2420]">
+                            {sprite ? (
+                              <img
+                                src={sprite.src}
+                                alt={language === 'es' ? opt.labelEs : opt.labelEn}
+                                referrerPolicy="no-referrer"
+                                className="w-9 h-9 object-contain"
+                              />
+                            ) : (
+                              <span className="text-xs font-bold text-[#F28C1B]">+</span>
+                            )}
                           </div>
-                          <div className="tabular-price text-xs text-[#71717A]">
-                            +{formatArs(opt.priceDeltaArs)}
-                            {opt.maxQty > 1 ? ` · máx ${opt.maxQty}` : ''}
+                          <div className="min-w-0">
+                            <div className="text-sm font-medium text-[#18181B] truncate">
+                              {language === 'es' ? opt.labelEs : opt.labelEn}
+                            </div>
+                            <div className="tabular-price text-xs text-[#71717A]">
+                              +{formatArs(opt.priceDeltaArs)}
+                              {opt.maxQty > 1 ? ` · máx ${opt.maxQty}` : ''}
+                            </div>
                           </div>
                         </div>
 

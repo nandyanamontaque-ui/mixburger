@@ -42,6 +42,25 @@
   }
 }
 
+@keyframes mixToppingDrop {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(1.42) rotate(var(--topping-rot, 0deg));
+  }
+  65% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(0.95) rotate(var(--topping-rot, 0deg));
+  }
+  100% {
+    opacity: var(--topping-opacity, 1);
+    transform: translate(-50%, -50%) scale(1) rotate(var(--topping-rot, 0deg));
+  }
+}
+
+.mix-topping-piece {
+  animation: mixToppingDrop 260ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
