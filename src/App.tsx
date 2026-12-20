@@ -11,6 +11,7 @@ import { LoyaltyHubView } from './components/LoyaltyHubView';
 import { ReservationsView } from './components/ReservationsView';
 import { KitchenAdminView } from './components/KitchenAdminView';
 import { AccountModal } from './components/AccountModal';
+import { PhotoGalleryModal } from './components/PhotoGalleryModal';
 import { MixLogo } from './components/MixLogo';
 import { CartLineItem, ComboMeal, MenuItem } from './types/menu';
 
@@ -40,6 +41,7 @@ function MixAppShell() {
   const [editingCartItem, setEditingCartItem] = useState<CartLineItem | null>(null);
   const [customizingCombo, setCustomizingCombo] = useState<ComboMeal | null>(null);
   const [accountOpen, setAccountOpen] = useState(false);
+  const [photosOpen, setPhotosOpen] = useState(false);
 
   const handleOpenCustomize = (item: MenuItem) => {
     setEditingCartItem(null);
@@ -184,7 +186,14 @@ function MixAppShell() {
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-5 text-[#F6EBD9]/75 font-medium">
+          <div className="flex flex-wrap items-center gap-5 text-[#F6EBD9]/75 font-medium">
+            <button
+              type="button"
+              onClick={() => setPhotosOpen(true)}
+              className="hover:text-[#F28C1B] transition-colors cursor-pointer"
+            >
+              {language === 'es' ? 'Descargar Fotos' : 'Download Photos'}
+            </button>
             <a
               href="https://www.instagram.com/mixburgerpizza/"
               target="_blank"
@@ -220,6 +229,7 @@ function MixAppShell() {
       />
       <CartDrawer onEditCartItem={handleEditCartItem} />
       <AccountModal open={accountOpen} onClose={() => setAccountOpen(false)} />
+      <PhotoGalleryModal open={photosOpen} onClose={() => setPhotosOpen(false)} />
 
       {/* Non-blocking Toasts */}
       {toasts.length > 0 && (
